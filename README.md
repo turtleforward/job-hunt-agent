@@ -1,5 +1,7 @@
 # Job Hunt Agent
 
+![Job Hunt Agent by turtleforward. A turtle draws a briefcase with its line. Finds fresh jobs, scores them and writes your resume. You press Apply.](banner.png)
+
 Created and maintained by **[TurtleForward](https://github.com/turtleforward)**. Small steps. FORWARD 100.
 
 **[Download the latest version](https://github.com/turtleforward/job-hunt-agent/releases/latest)**
