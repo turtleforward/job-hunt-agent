@@ -31,7 +31,17 @@ Build searches from Profile:
 
 Main: `valig--linkedin-jobs-scraper` with keywords, location, urlParam, limit, and titleInclude from target_titles.
 Backup: if the main scraper fails, or returns zero items with an error, run `curious_coder--linkedin-jobs-scraper` with the same inputs. Record both statuses.
-Posts: `harvestapi--linkedin-post-search`, up to 3 queries. Put the exact title in quotes with a hiring word, for example `"senior product manager" hiring`, `"head of product" hiring India`. Do not set authorKeywords (it returns nothing). postedLimit 24h (or week if lookback over 24), sortBy relevance, maxPosts 10. Remove repeated authors and job board accounts first. Drop job list posts, people looking for work, and roles outside the role family.
+Posts: `harvestapi--linkedin-post-search`. Build 6 queries that cover the person, not only their title list:
+1. and 2. Their two main titles.
+3. and 4. Other titles used for the same level, including ones not in target_titles. Work them out for the person's own profession. For a senior product manager: "associate director" product, "principal product manager", "group product manager". For an account executive: "enterprise sales manager", "key account manager". For a senior accountant: "finance manager", "assistant controller".
+5. The plain role with their best industry, the way recruiters write: `"hiring" "product manager" "share your" fintech`.
+6. The plain role with a second industry or their main work, for example lending or payments.
+Rules that testing showed to matter:
+- Put titles in quotes. Without quotes most results have nothing to do with hiring.
+- Add the country in only half of the queries. Many posts name only a city, and the country word hides them.
+- postedLimit 24h, sortBy relevance, maxPosts 10. Do not set authorKeywords (it returns nothing).
+- Two runs a day: use queries 1, 3 and 5 in one run and 2, 4 and 6 in the other. All 6 are covered every day at the cost of 3. Manual mode, or one run a day: use all 6, with postedLimit week if the last run was over a day ago.
+Remove job board and job alert accounts, repeated authors and people looking for work. Never drop a post because it lists several roles, or because the title is not in the list: use fit-check.md.
 
 Fetch results with get-dataset-items in pages of 25 (pages over 256 KB fail), only the fields needed: id, url, title, companyName, location, postedDate, salary, applyType, applicationsCount, description, workType, recruiterName. For posts: linkedinUrl, author.name, author.info, postedAt.postedAgoText, content.
 
@@ -41,12 +51,12 @@ Fetch results with get-dataset-items in pages of 25 (pages over 256 KB fail), on
 
 - Job listings: use the JD text. Take the real title from the JD if it differs from the listing title.
 - Before any scoring, check every JD and post for a college pedigree ask (scoring.md, hard filter 10).
-- Posts: decide if the post is one specific role. Extract role, company, location, contact email or DM route, and requirements. If it is a job list, newsletter, unrelated, or too thin, add to Leads with the reason and do not score.
+- Posts: if one company or recruiter lists several openings, split them and treat each role on its own (fit-check.md, section 1). Extract role, company, location, contact email or DM route, years asked and requirements. Roundups of many companies, newsletters and unknown companies go to Leads with the reason.
 - Salary: parse ranges, monthly or hourly figures and currencies. Convert to yearly in the user's currency and unit. Get today's rate with one web search per currency per run (for example "USD to INR today"), write it to Profile fx_rates with the date, and reuse it within the run. Use the midpoint of a range for the floor check. Mark converted values with "approx".
 
 ## 5. Filter and score
 
-1. Apply hard filters in scoring.md order. Count each reason.
+1. Apply hard filters in scoring.md order, ending with the fit check (fit-check.md). Read the whole text each time. Count each reason.
 2. Score the rest with scoring.md and the Profile weights.
 3. Keep jobs at or above threshold. Sort by score, highest first.
 4. Skill check: do skill-check.md Steps 1 to 3 on every JD that passed the hard filters, including those below the threshold. Update the tab and pick up to 3 questions.
@@ -90,6 +100,7 @@ For each matched post or JD that asks for a CV by email: follow references/email
 
 - Jobs: one row per shown job (matched only). Leave the Applied column empty; it belongs to the user. Link column: the plain LinkedIn URL.
 - Leads: one row per unscored lead.
+- Skipped: one row per job in the right line of work that was dropped, with a plain reason (fit-check.md, section 6). Add the tab if it is missing.
 - Run Log: one row with all counts, scraper statuses, credit used, warnings.
 - Profile: update last_run_at.
 
@@ -98,7 +109,7 @@ For each matched post or JD that asks for a CV by email: follow references/email
 ```
 Job hunt, <date> <time>
 
-Searched <n> | Already seen <n> | Filtered out <n> (location <n>, salary <n>, blocked <n>, cooling <n>, college <n>, other <n>) | Scored <n> | Matched <n>
+Searched <n> | Already seen <n> | Filtered out <n> (location <n>, salary <n>, blocked <n>, cooling <n>, college <n>, experience or level <n>, other <n>) | Scored <n> | Matched <n>
 Scrapers: jobs OK, backup not needed, posts OK | Apify credit: <x>% used
 <warnings, if any>
 
@@ -109,6 +120,12 @@ Matches (threshold <t>)
    Resume verdict: <one line, honest about gaps>
    <"Also posted via <source>" if relevant>
    <"Recruiter: <email>" if found>
+
+Worth a message (short posts that fit you)
+1. <role>, <company> | <place> | asks <years> | <contact> | <why it suits them> | <link>
+   Type "apply to lead 1" and I will write the resume and the message.
+
+Skipped, closest 3 of <n>: <role, company: plain reason> (all are in the Skipped tab)
 
 Applications update (checked <n> emails since <date>)
 - <company>, <title>: <old status> to <new status> (<email subject>)
@@ -129,9 +146,12 @@ Profile coverage: <n> of <m> common skills answered (<x>%)
 <"Updated after your answers: <jobs rescored or resumes rebuilt>" if any>
 
 <n> other leads were not good enough to score. Say "show leads" to see them.
+<scheduled runs only: "New version <x> is ready (you have <y>). Open a chat and type check for updates." when update-check.md says so>
 ```
 
 If zero matches, keep the funnel and health lines, then say "No new matches this run" and the top reason jobs were filtered.
+
+In a chat, after the digest: the update card, if update-check.md says `ask`.
 
 ## 9b. Learn from results
 

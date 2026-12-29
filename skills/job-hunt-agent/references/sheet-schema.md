@@ -69,6 +69,11 @@ Columns: `Setting | Value | Notes`. One setting per row. Lists are separated by 
 | last_tracked_at | ISO time of the last Gmail check by Claude |
 | tracking_mode | `sheet` when the Sheet helper checks Gmail by itself. Written by the helper |
 | tracking_last_check | Time of the helper's last check. Written by the helper |
+| update_checked_at | ISO time of the last check for a new version |
+| update_latest | Newest version seen on GitHub |
+| update_answer | Last answer on the update card: `now <time>`, `later <time>`, `skip <version>`, or empty |
+| experience_rule | `skip` (default): drop jobs whose closed experience range is below the person. `show`: keep them with half marks for level |
+| fit_lessons | Short general lines on what makes a job useful or useless to this person, learned from their feedback |
 | fx_rates | Last rates used, e.g. USD=90.1;EUR=97.3 with date |
 
 ## Career Stories
@@ -119,3 +124,10 @@ Status values: Applied, Assessment, Interview, Next round, Rejected, Offer, Chec
 ## Leads
 
 `Date found | Post author | Role mentioned | Company | Link | Contact (email/DM) | Why not scored`
+
+## Skipped
+
+`Date | Role | Company | Place | Experience asked | Reason | Link | Source`
+
+- Jobs in the right line of work that were dropped before scoring, so the user can see and correct the judgment. Older trackers do not have this tab: add it with this header the first time.
+- Delete rows older than 30 days.

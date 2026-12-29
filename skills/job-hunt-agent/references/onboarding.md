@@ -183,7 +183,7 @@ elite_college `no` removes jobs that ask for a top institute. If it was skipped 
 
 1. Create a blank Google Sheet named "Job Hunt Tracker" in the user's own Google Drive (create_file, content type `application/vnd.google-apps.spreadsheet`).
 2. Send the whole list in assets/tracker-setup.json as the requests of one update_spreadsheet call. It is all or nothing. If refused, add the tabs and headings one by one from sheet-schema.md.
-3. Check that there are 8 tabs with headings.
+3. Check that there are 9 tabs with headings.
 4. Create the folder "Job Hunt Resumes" in the same Drive.
 5. Set onboarding_status `in progress`, skill_version, resume_folder_id. Save each answer as it arrives, so a stopped setup can continue later.
 

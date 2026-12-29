@@ -25,6 +25,8 @@ Apply in this order and count each:
    - When `elite_college` names an institute, do not drop. Treat the ask as met if that institute is one they name or clearly equivalent.
    - When it is empty, work it out from `education`, and ask the user to confirm at the next chance.
 
+11. **Fit check.** Do references/fit-check.md: split posts with several roles, then judge the experience range, the level and the real work. Drop what it says to skip and count it as "fit".
+
 Exception: the same job from a second source is NOT a duplicate. Score and show it as its own entry, with "Also posted via" filled on both rows.
 
 ## Step 2: six parts
@@ -33,7 +35,7 @@ Exception: the same job from a second source is NOT a duplicate. Score and show 
 |---|---|---|
 | Must have requirements | Every item the JD lists as required | met = full, partial = half, not met = 0. Points per item = part weight / number of items. |
 | Domain fit | JD industry vs profile industries | same industry = full; adjacent = half; new = up to a quarter |
-| Role and seniority | Title level and years required vs profile | inside seniority_min..max and years met = full; one level off or years short by up to 2 = half; further = 0 |
+| Role and seniority | Level and years asked, from fit-check.md | fits = full; "Check", one level off, or years short by up to 2 = half. Years above a closed range are never "met" |
 | Responsibilities | What the role owns vs profile responsibilities | share of the JD's main responsibilities with evidence |
 | Nice to haves | Preferred items | same marking as must haves; if the JD has none, give half |
 | Location and work mode | vs preference | preferred = full; allowed but not preferred = half |
@@ -72,9 +74,9 @@ The user's Profile `weights` override the preset.
 ## When not to score
 
 Send to Leads instead (with reason) when:
-- the JD or post is too short to list requirements (under about 400 characters of real content), or
+- the JD or post is too short to list requirements (under about 400 characters of real content). If it still passes fit-check.md, show it under "Worth a message", or
 - the company or role cannot be identified, or
-- the text is a job list or newsletter rather than one role.
+- the text is a roundup of many companies. One company listing its own openings is not a roundup: split it (fit-check.md, section 1).
 
 ## Breakdown format (stored in Jobs "Score breakdown" and shown in the digest)
 
