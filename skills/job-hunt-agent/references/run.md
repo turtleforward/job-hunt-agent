@@ -1,0 +1,136 @@
+# Run
+
+A run can be scheduled or started by the user ("run job hunt"). Follow every step. Never skip the funnel, health and credit report, even when nothing matched.
+
+## 1. Load
+
+1. Open the tracker Sheet (ID from the task prompt, else search Drive for "Job Hunt Tracker").
+2. Read the Profile tab. If onboarding_status is not complete, stop and say setup is needed. The first search in setup is allowed; it uses the limits in onboarding.md, The first search.
+3. If paused is yes: write a Run Log row with Warnings "paused", tell the user "Job hunt is paused. Say resume job hunt to restart.", and stop.
+4. Read the Career Stories tab. If it is missing or empty, say so in Warnings and use Profile proof points.
+5. Read Jobs (last 90 days) for the seen list, and Applications for cooling.
+6. Read the Skill Check tab. Process new answers first (skill-check.md, Steps 5 and 6), so this run already uses them.
+
+## 2. Health and credit check
+
+1. Apify credit: read `https://api.apify.com/v2/users/me/limits` through the Apify connector's resource reader if available. Otherwise sum this month's run costs from get-actor-run-list. Compute used percent of the monthly limit.
+   - At or over credit_warn_pct (default 80): warn, and reduce this run to the main jobs scraper only, half the result limit, no posts search.
+   - At 100 percent or blocked: skip searching, warn clearly, still do Gmail tracking and the report.
+2. Scraper health is recorded as each scraper runs: OK, empty, or failed (with error text).
+
+## 3. Search
+
+Build searches from Profile:
+- Keywords: each target title (combine close titles, at most 4 searches).
+- Location: each allowed country or city.
+- Remote: LinkedIn's remote URL filter is not applied by the scrapers, so run a separate search with "remote" added to the keywords (for example "Senior Product Manager remote") and the user's country as location. Confirm remote from the JD text or work mode before treating a job as remote. Record in the Run Log if remote jobs were found.
+- Freshness: URL parameter `f_TPR=r<lookback_hours x 3600>` (valig: urlParam; curious_coder: datePosted past24Hours or pastWeek, then drop older items by postedDate).
+- Manual mode (`run_mode` manual): use the hours since last_run_at in place of lookback_hours, at least 24 and at most 168 (7 days). If the last run was longer ago, say which days were not covered.
+- Limit 50 per search. In manual mode, 25.
+
+Main: `valig--linkedin-jobs-scraper` with keywords, location, urlParam, limit, and titleInclude from target_titles.
+Backup: if the main scraper fails, or returns zero items with an error, run `curious_coder--linkedin-jobs-scraper` with the same inputs. Record both statuses.
+Posts: `harvestapi--linkedin-post-search`, up to 3 queries. Put the exact title in quotes with a hiring word, for example `"senior product manager" hiring`, `"head of product" hiring India`. Do not set authorKeywords (it returns nothing). postedLimit 24h (or week if lookback over 24), sortBy relevance, maxPosts 10. Remove repeated authors and job board accounts first. Drop job list posts, people looking for work, and roles outside the role family.
+
+Fetch results with get-dataset-items in pages of 25 (pages over 256 KB fail), only the fields needed: id, url, title, companyName, location, postedDate, salary, applyType, applicationsCount, description, workType, recruiterName. For posts: linkedinUrl, author.name, author.info, postedAt.postedAgoText, content.
+
+## 4. Prepare each item
+
+- Posted date: use `postedDate` (a date, no time). Ignore `postedTimeAgo`; it can show the repost time. Flag "likely repost" when the job ID is more than 30,000,000 below the highest job ID in the run.
+
+- Job listings: use the JD text. Take the real title from the JD if it differs from the listing title.
+- Before any scoring, check every JD and post for a college pedigree ask (scoring.md, hard filter 10).
+- Posts: decide if the post is one specific role. Extract role, company, location, contact email or DM route, and requirements. If it is a job list, newsletter, unrelated, or too thin, add to Leads with the reason and do not score.
+- Salary: parse ranges, monthly or hourly figures and currencies. Convert to yearly in the user's currency and unit. Get today's rate with one web search per currency per run (for example "USD to INR today"), write it to Profile fx_rates with the date, and reuse it within the run. Use the midpoint of a range for the floor check. Mark converted values with "approx".
+
+## 5. Filter and score
+
+1. Apply hard filters in scoring.md order. Count each reason.
+2. Score the rest with scoring.md and the Profile weights.
+3. Keep jobs at or above threshold. Sort by score, highest first.
+4. Skill check: do skill-check.md Steps 1 to 3 on every JD that passed the hard filters, including those below the threshold. Update the tab and pick up to 3 questions.
+
+## 6. Gmail tracking
+
+If Gmail is not connected, skip this and 7b, and write "Gmail not connected" in Warnings. Otherwise do gmail-tracking.md for emails since last_run_at (or the last 7 days on the first run). Update Applications.
+
+## 7. Resumes: every match gets one
+
+1. **Save first.** Before writing any resume, write all matched jobs to the Jobs tab with Resume file = `Pending`, and the JD text to a Google Doc named `JD <job id>` in a `JDs` subfolder of the resume folder. Then nothing is lost if the session stops.
+2. Work through every `Pending` row, highest score first, including rows left from earlier runs (up to 7 days old). One job at a time, following every step of resume.md. Do not reuse one resume with small edits.
+3. After each resume, upload it and replace `Pending` with its download link straight away, before starting the next.
+4. If `resumes_per_run` is a number, stop there and leave the rest `Pending` for the catch up run. In manual mode, end with: "<n> resumes are waiting. Type finish pending resumes when you are ready." If it is `all`, continue until none are left.
+
+## 7a. Catch up run
+
+A scheduled catch up run ("finish pending resumes") exists because a session stops when the user's Claude usage limit is reached. It cannot wait inside the same session. In manual mode there is no scheduled catch up; the user types "finish pending resumes", and step 1 is skipped. Each catch up run:
+1. Reads the Jobs tab. If the latest Run Log row is missing for a run that should have happened in the last 6 hours, does the full run.
+2. Otherwise finishes `Pending` rows as in step 7. If the JD Doc is missing, tries the scraper dataset or marks the row `JD missing`.
+3. If nothing is pending, stops at once with one line, so it costs almost no usage.
+Never makes a second resume for a row that has a link.
+
+## 7b. Email Apply (only when Profile email_apply is yes)
+
+For each matched post or JD that asks for a CV by email: follow references/email-apply.md to create the resume, the Gmail draft and the Email Apply row.
+
+## 8. Write to the Sheet
+
+- Jobs: one row per shown job (matched only). Link column: the plain LinkedIn URL.
+- Leads: one row per unscored lead.
+- Run Log: one row with all counts, scraper statuses, credit used, warnings.
+- Profile: update last_run_at.
+
+## 9. Digest (the run's final message)
+
+```
+Job hunt, <date> <time>
+
+Searched <n> | Already seen <n> | Filtered out <n> (location <n>, salary <n>, blocked <n>, cooling <n>, college <n>, other <n>) | Scored <n> | Matched <n>
+Scrapers: jobs OK, backup not needed, posts OK | Apify credit: <x>% used
+<warnings, if any>
+
+Matches (threshold <t>)
+1. <score> | <title from JD>, <company> | <location, mode> | posted <date><, likely repost> | salary <value or "not listed"> | Easy Apply yes/no
+   Why: <one line from the breakdown>
+   Apply: <link> | Download resume: <one click link>
+   Resume verdict: <one line, honest about gaps>
+   <"Also posted via <source>" if relevant>
+   <"Recruiter: <email>" if found>
+
+Applications update
+- <company>, <title>: <old status> to <new status> (<email subject>)
+- Check manually: <emails that were unclear>
+
+Email drafts ready: <n> (link mode: open the Email Apply tab, click Open draft, press Send in Gmail. Button mode: select the row and press Send)
+- <score> | <role>, <company> | to <recipient> | <safety flag if any>
+
+Follow ups drafted: <n>
+- <company>, <role>: applied <date>, draft is in Gmail
+
+Interviews: <company>, <role>, <date if given>: prep note <link>
+
+Quick questions to improve your profile (answer here or in the Skill Check tab)
+1. <question, with how many jobs asked, and the job it would unlock if any>
+<at most 1 question from the waiting list in onboarding.md>
+Profile coverage: <n> of <m> common skills answered (<x>%)
+<"Updated after your answers: <jobs rescored or resumes rebuilt>" if any>
+
+<n> other leads were not good enough to score. Say "show leads" to see them.
+```
+
+If zero matches, keep the funnel and health lines, then say "No new matches this run" and the top reason jobs were filtered.
+
+## 9b. Learn from results
+
+When a Jobs row leads to an Interview, Assessment or Next round, add "Shortlisted" to its Notes and add the resume to `best_resumes`. Compare shortlisted resumes with ones that got no reply and suggest a change only when there are at least 5 shortlists.
+
+## 10. Weekly summary (last run on Sunday; in manual mode, the first run after 7 days without one)
+
+Add to the digest: applications this week, replies, interviews, rejections, shortlist rate (shortlists divided by applications), and the same rate by score band (70s, 80s, 90s), role type and days between posting and applying. Say what the numbers suggest only when there are at least 10 applications. Add the skill gap lines from skill-check.md, Step 7.
+
+## Failure handling
+
+- A scraper fails: try the backup; report it.
+- Both job scrapers fail: report clearly, still run Gmail tracking.
+- Sheet unreachable: report in the digest and stop; do not lose results, list them in the message.
+- Gmail unreachable: report, skip tracking, and note that cooling checks used the last known Applications data.
