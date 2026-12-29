@@ -54,17 +54,21 @@ Columns: `Setting | Value | Notes`. One setting per row. Lists are separated by 
 | threshold | 70 to 100 |
 | weights | Six numbers that add to 100: must_have; domain; seniority; responsibilities; nice_to_have; location |
 | lookback_hours | 24 to 72 |
-| resumes_per_run | `all` (default) or a number |
+| resumes_per_run | `all` (default on every plan), or a number only if the user asked for a limit |
 | resume_pages | Longest allowed, default 2 |
 | resume_rules | Free text rules from the user |
 | reapply_rules | Default: same role 6 months; any shortlist or interview at company 6 months |
 | run_mode | `auto` (scheduled tasks, paid plans) or `manual` (the user starts each run). Missing means auto |
 | run_times, timezone | e.g. 11:00;21:00 and Asia/Kolkata |
+| setup_cards | Which of the 4 setup cards are answered, e.g. `1;2;3;4`, or `declined` |
 | later_questions | Waiting list questions already asked, with dates |
 | paused | yes or no |
 | credit_warn_pct | Default 80 |
 | resume_folder_id | Drive folder for resume PDFs |
 | last_run_at | ISO time of the last completed run |
+| last_tracked_at | ISO time of the last Gmail check by Claude |
+| tracking_mode | `sheet` when the Sheet helper checks Gmail by itself. Written by the helper |
+| tracking_last_check | Time of the helper's last check. Written by the helper |
 | fx_rates | Last rates used, e.g. USD=90.1;EUR=97.3 with date |
 
 ## Career Stories
@@ -85,11 +89,12 @@ Columns: `Setting | Value | Notes`. One setting per row. Lists are separated by 
 
 ## Jobs
 
-`Job ID | Date shown | Title (from JD) | Company | Location | Work mode | Source | Link | Posted date | Score | Score breakdown | Salary (INR/yr) | Also posted via | Easy Apply | Recruiter email | Resume file | Notes`
+`Job ID | Date shown | Title (from JD) | Company | Location | Work mode | Source | Link | Posted date | Score | Score breakdown | Salary (INR/yr) | Also posted via | Easy Apply | Recruiter email | Resume file | Notes | Applied`
 
 - Job ID: LinkedIn job ID for listings, `post:<activity id>` for posts.
 - Posted date: the date from the listing, plus "(likely repost, older job ID)" when flagged. Never store "x minutes ago" text.
 - Salary column holds the converted yearly figure in the user's currency, whatever the header says.
+- Applied: the user chooses Yes when they apply. Read it in every run; never fill it in.
 - This tab is also the seen list. Rows older than 90 days are ignored for de-duplication.
 
 ## Applications

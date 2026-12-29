@@ -9,7 +9,8 @@ A run can be scheduled or started by the user ("run job hunt"). Follow every ste
 3. If paused is yes: write a Run Log row with Warnings "paused", tell the user "Job hunt is paused. Say resume job hunt to restart.", and stop.
 4. Read the Career Stories tab. If it is missing or empty, say so in Warnings and use Profile proof points.
 5. Read Jobs (last 90 days) for the seen list, and Applications for cooling.
-6. Read the Skill Check tab. Process new answers first (skill-check.md, Steps 5 and 6), so this run already uses them.
+6. In manual mode, look for `Pending` resumes from an earlier run and finish them first (section 7a).
+7. Read the Skill Check tab. Process new answers first (skill-check.md, Steps 5 and 6), so this run already uses them.
 
 ## 2. Health and credit check
 
@@ -52,18 +53,30 @@ Fetch results with get-dataset-items in pages of 25 (pages over 256 KB fail), on
 
 ## 6. Gmail tracking
 
-If Gmail is not connected, skip this and 7b, and write "Gmail not connected" in Warnings. Otherwise do gmail-tracking.md for emails since last_run_at (or the last 7 days on the first run). Update Applications.
+Do this **before the search** when the user started the run in a chat, so it is done even if a usage limit stops the run later. In a scheduled run the order does not matter.
 
-## 7. Resumes: every match gets one
+Follow gmail-tracking.md, all four searches. The period is since `last_tracked_at`, or the last 60 days the first time. Update Applications, add rows for jobs marked Yes in the Applied column, and write `last_tracked_at`.
+
+If Gmail is not connected, do only the Applied column, skip 7b, write "Gmail not connected" in Warnings, and say in the digest: "I cannot see your job emails yet. Connect Gmail to track replies."
+
+## 7. Resumes: every match gets one, without being asked
+
+This is part of every run, on every plan, scheduled or started in a chat. **A run is not finished while a match has no resume.** Never ask "Do you want a resume?", never wait for the user to ask, and never end a run with an offer to write them.
+
+When the user started the run in a chat, first show a short list (score, job, company, link) and say: "Found <n> good matches. I am writing a resume for each one now, best first. You do not need to do anything." Then continue in the same reply. The list comes first so that nothing is lost if a usage limit stops the work.
 
 1. **Save first.** Before writing any resume, write all matched jobs to the Jobs tab with Resume file = `Pending`, and the JD text to a Google Doc named `JD <job id>` in a `JDs` subfolder of the resume folder. Then nothing is lost if the session stops.
 2. Work through every `Pending` row, highest score first, including rows left from earlier runs (up to 7 days old). One job at a time, following every step of resume.md. Do not reuse one resume with small edits.
-3. After each resume, upload it and replace `Pending` with its download link straight away, before starting the next.
-4. If `resumes_per_run` is a number, stop there and leave the rest `Pending` for the catch up run. In manual mode, end with: "<n> resumes are waiting. Type finish pending resumes when you are ready." If it is `all`, continue until none are left.
+3. After each resume, upload it and replace `Pending` with its download link straight away, before starting the next. In a chat, send the PDF there too.
+4. Continue until none are left. Only stop early if the user themself asked for a limit (`resumes_per_run` is a number they chose); leave the rest `Pending`.
+5. If a very long reply has to end before all are done, end with: "<n> resumes left. Type **continue**." Continue from the first `Pending` row.
+6. **If PDFs cannot be made** (code cannot run in this chat), do not skip the resume. Write it as a Google Doc in the resume folder with the same content and order, put its link in the Resume cell, and say once: "I made these as Google Docs. For PDFs, open Settings, then Capabilities, and switch on code execution."
+
+Older setups: `resumes_per_run` was set to 2 on the free plan by versions before 1.6.0, not by the user. If skill_version is below 1.6.0 and run_mode is manual and the value is 2, change it to `all` and say so in one line. Then set skill_version to 1.6.0.
 
 ## 7a. Catch up run
 
-A scheduled catch up run ("finish pending resumes") exists because a session stops when the user's Claude usage limit is reached. It cannot wait inside the same session. In manual mode there is no scheduled catch up; the user types "finish pending resumes", and step 1 is skipped. Each catch up run:
+A scheduled catch up run ("finish pending resumes") exists because a session stops when the user's Claude usage limit is reached. It cannot wait inside the same session. In manual mode there is no scheduled catch up. **The next time the user says anything about the job hunt, in any chat, finish the `Pending` rows (up to 7 days old) by yourself, then do what they asked.** Say "First I am finishing <n> resumes from last time." They can also type "finish pending resumes". Step 1 is skipped. Each catch up run:
 1. Reads the Jobs tab. If the latest Run Log row is missing for a run that should have happened in the last 6 hours, does the full run.
 2. Otherwise finishes `Pending` rows as in step 7. If the JD Doc is missing, tries the scraper dataset or marks the row `JD missing`.
 3. If nothing is pending, stops at once with one line, so it costs almost no usage.
@@ -75,7 +88,7 @@ For each matched post or JD that asks for a CV by email: follow references/email
 
 ## 8. Write to the Sheet
 
-- Jobs: one row per shown job (matched only). Link column: the plain LinkedIn URL.
+- Jobs: one row per shown job (matched only). Leave the Applied column empty; it belongs to the user. Link column: the plain LinkedIn URL.
 - Leads: one row per unscored lead.
 - Run Log: one row with all counts, scraper statuses, credit used, warnings.
 - Profile: update last_run_at.
@@ -97,7 +110,7 @@ Matches (threshold <t>)
    <"Also posted via <source>" if relevant>
    <"Recruiter: <email>" if found>
 
-Applications update
+Applications update (checked <n> emails since <date>)
 - <company>, <title>: <old status> to <new status> (<email subject>)
 - Check manually: <emails that were unclear>
 

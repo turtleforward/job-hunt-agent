@@ -30,7 +30,7 @@ All of these must be true:
 
 ## Sending
 
-- Only the user sends. Link mode: the user clicks Open draft and presses Send in Gmail. Button mode: the user selects the row and presses Send in the Sheet (assets/email-apply.gs). Either way works in both modes; the mode only decides what the digest tells them to do.
+- Only the user sends. Link mode: the user clicks Open draft and presses Send in Gmail. Button mode: the user selects the row and presses Send in the Sheet (assets/job-hunt.gs). Either way works in both modes; the mode only decides what the digest tells them to do.
 - In chat, if the user says "send drafts 1, 3": list each draft's recipient, subject and attachment, ask for a yes for exactly those, then send only those, and set their Status to Sent with the time. Never do this in a scheduled run, and never treat an earlier yes as covering new drafts.
 
 ## Tracking

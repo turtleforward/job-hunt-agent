@@ -6,7 +6,7 @@ A few resumes never show everything a person can do. This part compares what rea
 
 | When | What |
 |---|---|
-| Setup | Nothing is asked. The first search fills the tab |
+| Setup | The 4 cards in onboarding.md come first. The first search fills this tab |
 | Every run | Read new answers, count skills in that run's jobs, ask up to 3 new questions in the digest (2 when a waiting list question from onboarding.md is also asked) |
 | Any chat | "skill check", "what am I missing", or an answer such as "Amplitude: yes, used it at X for Y" |
 
