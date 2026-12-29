@@ -4,91 +4,106 @@
 
 Created and maintained by **[TurtleForward](https://github.com/turtleforward)**. Small steps. FORWARD 100.
 
-**[Download the latest version](https://github.com/turtleforward/job-hunt-agent/releases/latest)**
+It finds new LinkedIn jobs that fit you, gives each one a score, and writes a resume for the good ones. **You press Apply.** It works for any kind of job.
 
-A personal job finder for Claude. It learns who you are, finds fresh LinkedIn jobs and hiring posts, scores each one against your real experience, writes a tailored PDF resume for good matches, and tracks your applications in a Google Sheet. It works for any profession.
+## Set it up: 3 steps, about 10 minutes
 
-You always apply yourself. The agent never applies, never sends an email and never messages anyone. It can only prepare Gmail drafts for you to check.
+Use a computer. You need a [Claude](https://claude.ai) account (free is fine), your own Google account and your resume.
 
-## Free or paid Claude plan?
+![Step 1, add it: type the name and press Add. Step 2, job search: a box opens already filled in, press Add. Step 3, say hello: type set up job hunt in a new chat and drop your resume.](steps.png)
 
-It works on both. What changes is how it runs.
+### Step 1: Add it
 
-| | Free plan | Paid plan |
-|---|---|---|
-| Finding and scoring jobs | Yes | Yes |
-| Tailored resumes | Yes, 2 per run to start with | Yes, for every match |
-| Application tracking and drafts | Yes | Yes |
-| How it runs | You open Claude and type "run job hunt" | By itself, twice a day |
-| Finishing resumes when the usage limit is reached | You type "finish pending resumes" later | By itself |
-| Setup | Best done in 3 short sittings | One sitting, about 20 minutes |
+1. Open **[claude.ai/plugins](https://claude.ai/plugins)**.
+2. Press **Add**, then **Add marketplace**.
+3. Copy this, paste it in the box and press the button to add it:
 
-Good to know on the free plan:
-- Usage is limited every few hours and every week. If a run stops halfway, nothing is lost. Continue when your limit resets.
-- You can add only one custom connector, and Apify needs it. If you already use that place for something else, you have to choose.
-- Plans and limits change. Check claude.com/pricing.
+   ```
+   turtleforward/job-hunt-agent
+   ```
 
-You do not have to know which one applies to you. The agent checks during setup and guides you. If you change plan later, say "check my plan".
+4. Find **Job Hunt Agent** and press **Add**.
 
-## What you need
+### Step 2: Turn on job search
 
-1. A Claude account with code execution turned on.
-2. Your personal Gmail, Google Drive and Google Sheets connected to Claude.
-3. A free Apify account (apify.com). It does the job search. The free monthly credit is normally enough.
-4. Your 5 best resumes (2 is the minimum), your current and expected pay, and a list of companies to avoid.
+**[Click here to turn on job search](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Job%20Search%20%28Apify%29&connectorUrl=https%3A%2F%2Fmcp.apify.com%2F%3Ftools%3Dvalig%2Flinkedin-jobs-scraper%2Ccurious_coder%2Flinkedin-jobs-scraper%2Charvestapi%2Flinkedin-post-search%2Cget-actor-run%2Cget-actor-run-list%2Cget-dataset-items)**
 
-## Install
+A small box opens. Everything is already filled in.
 
-1. On the [Releases page](https://github.com/turtleforward/job-hunt-agent/releases/latest), open **Assets** and download `job-hunt-agent.zip`. Do not unzip it. Do not use "Source code"; that is not the skill.
-2. In Claude, open Settings, Capabilities and turn on code execution (it may be called "Create and edit files").
-3. Open **Plugins** in the sidebar, click **Add**, then **Upload plugin**, and choose the zip. If you see **Customize** in place of Plugins: Customize, Skills, +, Create skill, Upload a skill.
-4. Make sure the skill is switched on.
-5. Start a new chat and type: **set up job hunt**
+1. Press **Continue** if you see it, then **Add**.
+2. Press **Continue with Google** and choose your own account, not your work one.
+3. If it asks, press **Allow access**.
 
-You can stop the setup any time and continue later.
+Claude will tell you that this came from a link. That is normal. The address must start with `mcp.apify.com`. This makes your free job search account.
 
-To update, download the newest zip and upload it the same way. Your Sheet, profile and settings stay as they are.
+### Step 3: Say hello
+
+1. Open a **new chat** in Claude.
+2. Type **set up job hunt** and press Enter.
+3. Press **Connect** on the Google buttons it shows you.
+4. Drop your resume when it asks.
+
+That is all. It makes your sheet, your settings and your first list of jobs by itself.
+
+### Stuck?
+
+| What you see | What to do |
+|---|---|
+| The job search box is empty or does not open | Open claude.ai/plugins, then **Job Hunt Agent**, then **Connectors**. Press **Connect** next to Job Search |
+| It says a sign in is missing, but you did it | Open a new chat and type **set up job hunt** again |
+| Claude does not know what "set up job hunt" means | Open claude.ai/plugins and check that Job Hunt Agent is switched on |
+| It says it cannot make files | In Claude, open Settings, then Capabilities, and switch on code execution |
+| Add marketplace does not work | Download **job-hunt-agent.zip** from the [Releases page](https://github.com/turtleforward/job-hunt-agent/releases/latest). Do not unzip it. In claude.ai/plugins press **Add**, then **Upload plugin**, and choose it |
+| You had an older version | Remove the old job-hunt-agent first. Your sheet and history stay |
+| Something else | Send Claude a picture of your screen and ask "what do I press?" |
 
 ## Things you can say
 
 | Say | What happens |
 |---|---|
-| `run job hunt` | Searches now |
-| `finish pending resumes` | Writes resumes still waiting |
+| `run job hunt` | Looks for jobs now |
 | `resume for job 4` | Writes one resume |
-| `applied 3` | Marks job 3 as applied |
-| `block <company>` | Never shows that company again |
-| `update my profile` | Changes your details or settings |
+| `applied 3` | Remembers that you applied for job 3 |
+| `hide <company>` | Never shows that company again |
+| `only remote jobs` | Changes what it looks for. Say any change like this |
+| `improve my profile` | Asks a few questions to make your resumes better |
 | `why did job 3 score 72` | Explains the score |
-| `check my plan` | Switches between automatic and manual runs |
+| `finish pending resumes` | Writes the resumes still waiting |
 | `pause job hunt` | Stops until you say resume job hunt |
 
-## Your data
+## Free or paid Claude?
 
-Your tracker and resumes are saved only in your own Google Drive: one Sheet called "Job Hunt Tracker" and one folder of resumes. The Sheet is created fresh in your Drive and is private to you. Claude reads your details to do the work, and Apify receives your search words. Your LinkedIn login is never used. To remove everything, delete the Sheet and the folder, delete any scheduled tasks, and disconnect the connectors.
+Both work.
 
-## Limits to know
+- **Free:** you type `run job hunt` when you want new jobs. It writes 2 resumes each time to start with. Claude has a usage limit; if it stops, nothing is lost. The free plan allows one added service of your own, and the job search uses it.
+- **Paid:** it runs by itself every day, and writes a resume for every good match.
 
-- Scores are a guide, not a promise of a call.
-- It cannot see if a LinkedIn job has already closed.
-- LinkedIn Easy Apply often sends no email, so tell the agent when you use it ("applied 3").
+## What it will never do
+
+- It never applies for you.
+- It never sends an email by itself. It prepares a draft for you to check and send.
+- It never asks for your LinkedIn password.
+
+## Privacy: your data
+
+- Your resume and details stay in your own Google Drive, in a sheet called "Job Hunt Tracker" and a folder called "Job Hunt Resumes". Only you can see them.
+- Claude reads them to do the work. If you connect Gmail, it reads job emails to track replies.
+- Apify gets your search words, such as the job title and city.
+- To remove everything, delete the sheet and the folder, remove Job Hunt Agent in Claude, and disconnect the sign ins.
+
+## Good to know
+
+- A score is a guide, not a promise of a call.
+- It cannot see if a job has already closed.
+- LinkedIn Easy Apply often sends no email, so tell it when you use it ("applied 3").
 
 ## Is this the original?
 
-Only versions published on this page by **turtleforward** are official. A copy from anywhere else may have been changed.
+Only what **turtleforward** publishes on this page is official. A copy from anywhere else may have been changed.
 
-- Download only from the [Releases page](https://github.com/turtleforward/job-hunt-agent/releases).
-- Published files are locked and cannot be replaced later. Every change is a new version.
-- If you use the GitHub command line, you can check a file:
+## Questions and problems
 
-```
-gh release verify v1.4.0 -R turtleforward/job-hunt-agent
-gh release verify-asset v1.4.0 job-hunt-agent.zip -R turtleforward/job-hunt-agent
-```
-
-## Suggestions and problems
-
-Open an [issue](https://github.com/turtleforward/job-hunt-agent/issues). Please do not post your resume, email, phone number or Sheet link there; issues are public.
+Open an [issue](https://github.com/turtleforward/job-hunt-agent/issues). Issues are public, so please do not post your resume, email, phone number or sheet link there.
 
 ## Licence
 
