@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "Job Search (Apify)": {
+      "type": "http",
+      "url": "https://mcp.apify.com/?tools=valig/linkedin-jobs-scraper,curious_coder/linkedin-jobs-scraper,harvestapi/linkedin-post-search,get-actor-run,get-actor-run-list,get-dataset-items"
+    },
+    "Google Drive": { "type": "http", "url": "https://drivemcp.googleapis.com/mcp/v1" },
+    "Google Sheets": { "type": "http", "url": "https://sheetsmcp.googleapis.com/mcp/v1" },
+    "Gmail": { "type": "http", "url": "https://gmailmcp.googleapis.com/mcp/v1" }
+  }
+}
