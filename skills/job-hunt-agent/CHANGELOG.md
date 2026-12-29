@@ -2,6 +2,19 @@
 
 All changes need the maintainer's approval before a new version is shared.
 
+## 1.6.0 (2026-12-29)
+
+- Setup now asks proper questions about the person and what counts as a good match: 4 short cards with the answers already filled in from the resume. The user sees a summary and approves it before the first search.
+- The user chooses their own match score (70, 75, 80 or 90) and what matters most.
+- Resumes for all matches are written by themselves on the free plan too. Before, only 2 were made and the rest waited for the user to ask.
+- If a usage limit stops the work, the waiting resumes are finished first the next time the user comes back.
+- If PDFs cannot be made, the resume comes as a Google Doc.
+- Application tracking fixed. It searched for a few exact phrases and only the last 7 days, so most emails were missed. It now covers the common hiring systems, many more phrases and the last 60 days.
+- Tracking now happens by itself whenever the user is in a job hunt chat, on every plan.
+- New optional helper for the user's own Sheet: checks Gmail every 6 hours without Claude, also on the free plan. The Send button is in the same file (assets/job-hunt.gs, was email-apply.gs).
+- New Applied column in the Jobs tab, for LinkedIn Easy Apply jobs that send no email.
+- Gmail is now part of the first sign in.
+
 ## 1.5.0 (2026-12-29)
 
 - Setup is now 3 steps: sign in, share a resume, check one short card. It was more than 25 questions.

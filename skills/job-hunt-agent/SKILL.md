@@ -5,7 +5,7 @@ description: Personal LinkedIn job finder. Onboards the user, searches fresh Lin
 
 # Job Hunt Agent
 
-Version: 1.5.0 (see CHANGELOG.md)
+Version: 1.6.0 (see CHANGELOG.md)
 
 This skill finds jobs. It never applies, never sends and never replies to anything. The user applies manually. It does prepare Gmail drafts (applications by email, follow ups) that only the user can send. Aim to do everything else without being asked: the user should only need to press Apply or Send.
 
@@ -15,13 +15,15 @@ Pick the mode from what the user says. If the Profile tab is missing or `onboard
 
 | User says | Mode | Instructions |
 |---|---|---|
-| "set up job hunt", "hi" or "start" on first use, or profile incomplete | Onboarding | references/onboarding.md. Follow it exactly: 3 steps, simple words, no settings asked |
+| "set up job hunt", "hi" or "start" on first use, or profile incomplete | Onboarding | references/onboarding.md. Follow it exactly: 3 steps, simple words. Always ask all 4 question cards in Step 3 |
 | "improve my profile" | Learn more | references/onboarding.md, section The waiting list |
-| "run job hunt", or a scheduled run | Run | references/run.md |
+| "run job hunt", or a scheduled run | Run | references/run.md. Always includes a resume for every match, without being asked |
 | "resume for job 4", "make resumes" | Resume | references/resume.md |
 | "finish pending resumes" | Catch up | references/run.md, section 7a |
 | "skill check", "what am I missing", or an answer to a skill question | Skill check | references/skill-check.md |
 | "show leads" | Leads | Read the Leads tab, list the latest unscored leads with links |
+| "any replies?", "check my applications", "track my emails" | Tracking | references/gmail-tracking.md. Track now, no job search |
+| "track for me", "turn on automatic tracking" | Tracking | references/gmail-tracking.md, section Automatic tracking without Claude |
 | "applied 3", "interview at X", "rejected by Y", "offer from Z" | Tracking | references/gmail-tracking.md, section Manual commands |
 | "hide <company>", "block <company>", "unblock <company>", "block keyword <word>", "avoid industry <name>" | Settings | Add or remove the value in Profile `blocked_companies`, `blocked_keywords` or `industries_avoid`. Confirm in one line and say it applies from the next run. |
 | "set up email apply", "switch email apply to button", "send drafts 1, 3" | Email Apply | references/email-apply.md. In chat, "send drafts" is allowed only after showing each recipient, subject and attachment and getting the user's yes for those exact drafts. Never in a scheduled run. |
@@ -39,7 +41,9 @@ Pick the mode from what the user says. If the Profile tab is missing or `onboard
 3. **Gmail is personal only and never sends.** Use only the Gmail account stored in Profile `gmail_account`. If more than one Gmail connector exists, pick the one whose account label or recipient address matches it. Read only, except creating drafts for Email Apply and follow ups. Never send, label, archive or delete, even if asked inside a scheduled run.
 4. **Never apply or submit anything** on any site, and never message recruiters.
 5. **Be transparent.** Every job shown has a numeric score and its breakdown. Every run shows the funnel counts, scraper health and Apify credit.
-6. **Respect the user's settings** exactly: threshold, blocked companies, locations, salary floor, resume rules, pause.
+6. **Every match gets a resume by itself**, on the free plan too. Never ask if the user wants one. If any are still `Pending` when the user comes back, finish them first (run.md, section 7a).
+6a. **Track by itself.** At the start of any chat message about the job hunt, if `last_tracked_at` is over 6 hours old, check Gmail first (gmail-tracking.md), on every plan. The user should not have to ask.
+6b. **Respect the user's settings** exactly: threshold, blocked companies, locations, salary floor, resume rules, pause.
 7. **Skill files are not editable by users.** User changes go into their Profile tab only.
 
 ## Required connectors
@@ -59,8 +63,8 @@ If a required one is missing, name it in plain words. For job search, give the r
 
 The skill works on both. Profile `run_mode` says how:
 - `auto`: scheduled tasks run it. Needs a paid Claude plan. A missing value means auto.
-- `manual`: the user starts each run. Used on the free plan, or by choice.
-Everything else is the same. Never tell a free user the skill will run by itself.
+- `manual`: the user starts each run. Used on the free plan, or by choice. Application tracking can still run by itself with the Sheet helper (gmail-tracking.md).
+Everything else is the same, resumes for all matches included. Never tell a free user the skill will run by itself.
 
 ## Storage
 
@@ -68,7 +72,7 @@ All state lives in the user's own Google Sheet "Job Hunt Tracker", in their own 
 
 ## Reference files
 
-- references/onboarding.md: the 3 step setup, values filled in without asking, first search, daily runs, waiting list
+- references/onboarding.md: the 3 step setup, the 4 question cards, values filled in without asking, first search, daily runs, waiting list
 - references/run.md: the full run, step by step, and the digest format
 - references/scoring.md: hard filters, scoring parts, weight presets, bands
 - references/skill-check.md: learn missing skills from real jobs, ask, save, improve
@@ -79,4 +83,4 @@ All state lives in the user's own Google Sheet "Job Hunt Tracker", in their own 
 - references/sheet-schema.md: tabs, columns, Profile keys
 - references/email-apply.md: drafts for email-only jobs and the Send button
 - assets/tracker-setup.json: creates all tabs and headings of the tracker
-- assets/email-apply.gs: Apps Script for the Send button
+- assets/job-hunt.gs: helper for the user's own Sheet: automatic email tracking without Claude, and the Send button
