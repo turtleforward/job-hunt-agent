@@ -1,7 +1,7 @@
 {
   "name": "job-hunt-agent",
   "displayName": "Job Hunt Agent",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Finds fresh LinkedIn jobs that fit you, scores them, writes a resume for each good match and tracks your applications. You always apply yourself.",
   "author": { "name": "TurtleForward", "url": "https://github.com/turtleforward" },
   "homepage": "https://github.com/turtleforward/job-hunt-agent",
