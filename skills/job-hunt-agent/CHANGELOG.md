@@ -2,6 +2,16 @@
 
 All changes need the maintainer's approval before a new version is shared.
 
+## 1.7.0 (2026-12-29)
+
+- Checks for a new version once every 7 days. If there is one, a card asks: Update now, Remind me in 7 days, or Skip this version.
+- New command "check for updates".
+- New fit check before scoring. It reads the experience range (5+, 7+ or 10+ has no ceiling and is always looked at when the title fits; 5 to 8 is a closed range), the level behind the title and the real work, and drops jobs written for someone more junior.
+- Posts where one company lists several openings are now split and checked role by role. Before, they were dropped as job lists.
+- Post search covers other titles for the same level, and the plain role with the person's industries.
+- Short posts that fit are shown under "Worth a message".
+- New Skipped tab: every dropped job with a plain reason. The user can correct it, and the agent learns.
+
 ## 1.6.0 (2026-12-29)
 
 - Setup now asks proper questions about the person and what counts as a good match: 4 short cards with the answers already filled in from the resume. The user sees a summary and approves it before the first search.
