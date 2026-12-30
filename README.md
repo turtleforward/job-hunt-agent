@@ -6,7 +6,7 @@ Created and maintained by **[TurtleForward](https://github.com/turtleforward)**.
 
 **A free job finder that runs inside Claude.** It finds new LinkedIn jobs that fit you, gives each one a score, and writes a resume for the good ones. **You press Apply.** It works for any kind of job.
 
-**[What it does](#what-it-does)** | **[Sample results](#sample-results)** | **[Add it to Claude](#add-it-to-claude-3-steps-about-15-minutes)** | **[Things you can say](#things-you-can-say)** | **[Your data](#privacy-your-data)**
+**[What it does](#what-it-does)** | **[Sample results](#sample-results)** | **[Add it to Claude](#add-it-to-claude-3-steps-about-15-minutes)** | **[Things you can say](#things-you-can-say)** | **[Release notes](RELEASE_NOTES.md)** | **[Your data](#privacy-your-data)**
 
 ## What it does
 
